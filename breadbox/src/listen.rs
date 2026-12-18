@@ -14,7 +14,7 @@ const APP_ID: &str = "box";
 /// breadd being absent is not an error: [`BreadClient::subscribe`] reconnects
 /// with backoff, and `on_event` simply isn't called until the daemon is up.
 pub fn run() {
-    let client = BreadClient::connect(APP_ID);
+    let client = BreadClient::connect_without_bug_reporting(APP_ID);
     if client.health().is_none() {
         eprintln!("breadbox: breadd unreachable; command subscription will connect when it comes back");
     }
@@ -44,7 +44,7 @@ fn handle_command(event: &BreadEvent) {
 }
 
 fn handle_open() {
-    let client = BreadClient::connect(APP_ID);
+    let client = BreadClient::connect_without_bug_reporting(APP_ID);
 
     // Under an embedded-launcher theme (spotlight), breadbar's own capsule
     // subscribes to both this command and `bread.box.open_requested` (see
