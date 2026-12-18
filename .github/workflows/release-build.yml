@@ -39,6 +39,8 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p dist
+          cp "target/release/breadbox" "dist/breadbox.unstripped"
+          cp "target/release/breadbox-sync" "dist/breadbox-sync.unstripped"
           cp "target/release/breadbox" "dist/breadbox-x86_64"
           strip "dist/breadbox-x86_64"
           sha256sum "dist/breadbox-x86_64" | awk '{print $1}' > "dist/breadbox-x86_64.sha256"
