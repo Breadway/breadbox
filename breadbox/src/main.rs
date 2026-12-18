@@ -30,6 +30,7 @@ use gtk4::{
     Orientation, SearchEntry,
 };
 
+mod breadbug;
 mod diagnostics;
 mod listen;
 mod screenshot;
@@ -375,6 +376,11 @@ fn run_ui(
 // ---- Main -------------------------------------------------------------------
 
 fn main() {
+    breadbug::enable(
+        APP_ID,
+        breadbug::normal_options(env!("CARGO_PKG_VERSION")),
+        "BREADBOX_TEST_PANIC_AFTER_TICKS",
+    );
     // Persistent diagnostics use a private, bounded file under
     // $XDG_STATE_HOME/breadbox, with stderr as a startup fallback.
     let diagnostics_path = diagnostics::init();
@@ -500,7 +506,7 @@ fn main() {
 /// can't be closed without a bus-level ack protocol, which is out of scope here.
 /// Returns `true` iff breadd was reachable and the redirect was sent.
 fn dispatch_embedded_open() -> bool {
-    let client = bread_utils::bread_client::BreadClient::connect(APP_ID);
+    let client = bread_utils::bread_client::BreadClient::connect_without_bug_reporting(APP_ID);
     if client.health().is_none() {
         eprintln!(
             "breadbox: embedded launcher theme active but breadd is unreachable \
