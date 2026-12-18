@@ -35,10 +35,23 @@ jobs:
           fi
           bash ci/build.sh cargo build --release --locked --target-dir target
 
+      - name: capture debug symbols
+        run: |
+          set -euo pipefail
+          mkdir -p symbols
+          cp target/release/breadbox target/release/breadbox-sync symbols/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: breadbox-symbols
+          path: symbols/
+
       - name: stage artifacts
         run: |
           set -euo pipefail
           mkdir -p dist
+          cp "target/release/breadbox" "dist/breadbox.unstripped"
+          cp "target/release/breadbox-sync" "dist/breadbox-sync.unstripped"
           cp "target/release/breadbox" "dist/breadbox-x86_64"
           strip "dist/breadbox-x86_64"
           sha256sum "dist/breadbox-x86_64" | awk '{print $1}' > "dist/breadbox-x86_64.sha256"
