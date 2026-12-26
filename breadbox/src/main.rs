@@ -4,8 +4,6 @@ use std::{
     cell::RefCell,
     collections::HashMap,
     env, fs,
-    io::{Read, Write},
-    os::unix::net::UnixStream,
     path::PathBuf,
     rc::Rc,
     time::{Duration, Instant},
@@ -35,24 +33,6 @@ mod diagnostics;
 mod listen;
 mod screenshot;
 mod theme;
-
-// ---- Hyprland IPC -----------------------------------------------------------
-
-fn get_active_workspace() -> Option<String> {
-    let sig = env::var("HYPRLAND_INSTANCE_SIGNATURE").ok()?;
-    let rt = env::var("XDG_RUNTIME_DIR").ok()?;
-    let socket_path = format!("{}/hypr/{}/.socket.sock", rt, sig);
-
-    let mut stream = UnixStream::connect(&socket_path).ok()?;
-    stream.write_all(b"j/activeworkspace").ok()?;
-    stream.shutdown(std::net::Shutdown::Write).ok()?;
-
-    let mut response = String::new();
-    stream.read_to_string(&mut response).ok()?;
-
-    let v: serde_json::Value = serde_json::from_str(&response).ok()?;
-    v["name"].as_str().map(|s| s.to_string())
-}
 
 // ---- Manifest ---------------------------------------------------------------
 
@@ -451,7 +431,7 @@ fn main() {
     };
 
     let config = Config::load();
-    let workspace = get_active_workspace().unwrap_or_default();
+    let workspace = bread_utils::hypr::active_workspace_name().unwrap_or_default();
     let priority = config
         .context_for(&workspace)
         .map(|c| c.priority.clone())
